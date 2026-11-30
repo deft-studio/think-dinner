@@ -7,7 +7,7 @@ product: think-dinner
 
 > 要件（何を作るか）と設計（どう作るか）をまとめて書く場所。実装コードそのもの（関数の中身・スキーマ全文・APIルートの中身等）は書き写さない。コードが変われば記録側は更新されず食い違って腐るため、詳細はコード自体・READMEを参照する。該当しないセクションは書かない。
 
-## 機能要件（必須）
+## 機能要件
 
 ### 冷蔵庫リスト管理
 - 食材名を自由入力して冷蔵庫リストに追加できる
@@ -36,7 +36,7 @@ product: think-dinner
 - 記録は日付とメニュー名がセットで、後から一覧で見返せる
 - 選ばなかったメニューは記録しない
 
-## 技術選定（任意・推奨）
+## 技術選定
 
 - **フロントエンド**：Next.js + shadcn/ui。既存商品と同じ構成にして、慣れている部分は流用しつつ、今回新しい部分（AI連携・DB）に集中する。画面デザインはVercelのv0・Magic Patterns等で作成し、生成されたコードを骨組みとして使いながら、自分の意図に合わせて直していく方針。v0の生成コードがshadcn/ui前提のため、shadcn/uiをそのまま採用した。
 - **バックエンド**：Next.js API Routes。フロントと同一リポジトリで完結できるため。
@@ -45,7 +45,7 @@ product: think-dinner
 - **インフラ・デプロイ先**：Vercel。既存2商品はCloudflareだったが、今回はNext.jsの開発元が提供するVercelに変えて、Cloudflare×Next.js（OpenNextアダプタ経由）で過去に起きたような相性問題を避けつつ、新しい環境を学ぶ。
 - **CI**：GitHub Actions（`docs/tasks.md`のタスク5）。**CD**：VercelのGit連携で、mainへのマージで自動で公開する（GitHub ActionsでのCDは作らない）。
 
-## アーキテクチャ（任意・推奨）
+## アーキテクチャ
 
 ログイン機能は無く、全データを共有の単一データとして扱う（ユーザーごとの区切りは持たない）。
 
@@ -79,11 +79,11 @@ sequenceDiagram
     FE-->>U: 「作れる」「買い足せば作れる」に分けて表示
 ```
 
-## 画面設計（任意）
+## 画面設計
 
 [Figma（think-dinner）](https://www.figma.com/design/CHdHRTzAMdQaZXhjhhlHIw/think-dinner?node-id=28-2)（`node 28:2`の配下が正。`3:612`は初期の比較用の画像）
 
-## データ構造（任意・推奨）
+## データ構造
 
 ### 永続化するデータ（Supabase）
 
@@ -105,7 +105,7 @@ erDiagram
 
 `Menu { name: string, ingredients: { have: string[], needToBuy: string[] }, amount: "2人分", steps: string }` の配列（6件）。画面表示にのみ使い、履歴に記録する時は`name`だけを`History.menu_name`として保存する。
 
-## Non-Goals・スコープ外（任意・推奨）
+## Non-Goals・スコープ外
 
 このバージョンでは扱わない範囲。
 
