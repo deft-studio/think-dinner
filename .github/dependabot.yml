@@ -1,7 +1,7 @@
 # 依存パッケージの更新を、毎週PRにする。
 # 小さい更新（minor・patch）は1つのPRにまとめ、大きい更新（major）は1つずつ出る。
 # 脆弱性の修正のPR（Dependabot security updates）は、GitHubのリポジトリの設定で有効にしている。
-# GitHub Actionsの更新（package-ecosystem: "github-actions"）は、CIを作る時（tasks.mdのタスク5）に足す。
+# GitHub Actionsの部品（ci.yml・claude-review.ymlの uses: の所）の更新も、毎週PRにする。
 version: 2
 updates:
   - package-ecosystem: "npm"
@@ -13,3 +13,7 @@ updates:
         update-types:
           - "minor"
           - "patch"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
