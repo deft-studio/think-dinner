@@ -1,0 +1,58 @@
+name: CI
+
+# mainへのpushとmain向けのPRで、機械的に判定できるチェックを流す。
+# 公開は、VercelのGit連携がmainへのマージで行うので、cd.ymlは作らない（docs/design-spec.mdの技術選定）。
+# 確かめること：資料のリンク切れ・依存パッケージの脆弱性・lint・ビルド（ビルドの中で型のチェックも行われる）。
+# 確かめないこと：振る舞いのテスト（テストの仕組みがまだ無い。入れたら npm test をビルドの前に足す）。
+# 画面の動きを自動で確かめるテスト（Playwright等）も入れない。画面は食材リストと提案の結果の2つだけで、
+# 画面を変えたPRでは、AIがブラウザで開いて確かめ、スクリーンショットをPRに貼っているため（AGENTS.mdの完了の基準）。
+#
+# 秘密の値のスキャンのjobは入れない。公開リポジトリなので、GitHubの秘密の値のスキャンとpushの保護で確かめている。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # 資料の中のリンク切れ（消したファイル・名前を変えたファイルへのリンク）を見つける。
+  # 外のURLは、相手のサイトの都合で落ちてCIが不安定になるので見ない（--offline）。
+  # リポジトリの外（deft-studioの_infra/）を指すリンクは、CIの中には無いので除く
+  link-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 資料のリンク切れ
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress --exclude '_infra/' './**/*.md'
+          fail: true
+
+  lint-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: 依存パッケージの脆弱性（本番で動く部品）
+        run: npm audit --omit=dev --audit-level=high
+      # 開発用の道具の中の脆弱性は、公開されるページの中では動かないため、表示のみにする
+      - name: 依存パッケージの脆弱性（開発用の道具を含む全体・結果の表示のみ）
+        run: npm audit --audit-level=high
+        continue-on-error: true
+      - run: npm run lint
+      # ビルドの時にSupabaseの接続先の値が無いと、接続の部品を作る所で止まる。
+      # CIはビルドが通るかだけを確かめ、本物のDB・AIにはつながないので、ダミーの値を渡す
+      - name: ビルド
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://dummy.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: dummy-anon-key-for-ci
+          OPENROUTER_API_KEY: dummy-for-ci
