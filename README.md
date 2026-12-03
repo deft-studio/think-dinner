@@ -2,8 +2,7 @@
 
 冷蔵庫にある食材を入力すると、AIが献立を提案するWebツール。今ある食材だけでなく「これを買い足せばこのメニューも作れます」という提案も出す。
 
-- 企画の背景：[docs/planning.md](docs/planning.md)
-- 設計ドキュメント：[docs/design-spec.md](docs/design-spec.md)
+- 企画の背景・設計：[docs/design-spec.md](docs/design-spec.md)
 
 ## 特徴
 
@@ -27,7 +26,7 @@
 ## 構成
 
 - 直下 — アプリ本体のコード（Next.js）
-- `docs/` — 企画書・設計書・タスク・稼働状況
+- `docs/` — 企画・設計書・タスク
 - `.github/` — CI・Dependabot・PRのレビューの設定、PRのテンプレート
 
 ## 開発について
