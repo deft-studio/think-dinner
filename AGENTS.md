@@ -22,7 +22,7 @@
 ## セキュリティ
 - ログインが無く、DBはRLSで匿名（ログインしていない人）に読み書きを許している（設計の前提）。個人の情報を足す時や、権限を変える時は、必ず人に確かめる
 - OpenRouterの鍵は、サーバー側だけで使い、ブラウザに出さない
-- AIへの窓口には、回数の制限・入力の長さの上限を必ず付ける。AIの出力で、DBの書き込みなど強い操作をさせない（今の`/api/suggest`には制限が無い。`docs/tasks.md`のタスク7で直す）
+- AIへの窓口には、回数の制限・入力の長さの上限を必ず付ける。AIの出力で、DBの書き込みなど強い操作をさせない（`/api/suggest`の上限と回数の制限は、`docs/design-spec.md`の「AIの窓口の守り」）
 - 秘密の値（鍵・トークン）を、コード・ログ・PRに出さない。秘密のファイル（`.env*`・`.dev.vars*`・`*.pem`）をコミットしない。公開リポジトリなので、GitHubの秘密の値のスキャンとpushの保護で確かめている
 - 機密情報・個人情報（本当の氏名・住所・年収・資産・会社名など）を、コード・コメント・テストデータ・資料・PR・コミットメッセージ・スクリーンショットに書かない（リポジトリの公開・非公開を問わない）
 
@@ -60,7 +60,7 @@
 
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 

@@ -23,6 +23,7 @@ export default function Fridge() {
   const [selectedMenu, setSelectedMenu] = useState<Menu | null>(null);
   const [usedModel, setUsedModel] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [suggestError, setSuggestError] = useState(false);
 
   useEffect(() => {
     supabase
@@ -62,6 +63,7 @@ export default function Fridge() {
 
   const suggestMenus = async () => {
     setIsLoading(true);
+    setSuggestError(false);
     try {
       const response = await fetch("/api/suggest", {
         method: "POST",
@@ -73,16 +75,21 @@ export default function Fridge() {
           previous: suggestedMenus.map((menu) => menu.name),
         }),
       });
-      const data = await response.json();
-      const menus = JSON.parse(data.choices[0].message.content);
+      if (!response.ok) {
+        setSuggestError(true);
+        return;
+      }
+      const data: { menus: Omit<Menu, "amount">[] } = await response.json();
 
       setSuggestedMenus(
-        menus.menus.map((menu: Omit<Menu, "amount">) => ({
+        data.menus.map((menu) => ({
           ...menu,
           amount: "2人分",
         })),
       );
       setUsedModel(model);
+    } catch {
+      setSuggestError(true);
     } finally {
       setIsLoading(false);
     }
@@ -174,6 +181,15 @@ export default function Fridge() {
           {activeTab === "結果" && isLoading && (
             <p className="text-[15px] text-ink-700">
               献立を考えています…（10秒ほどかかります）
+            </p>
+          )}
+
+          {activeTab === "結果" && !isLoading && suggestError && (
+            <p
+              role="alert"
+              className="rounded-2xl bg-carrot-50 px-4 py-3 text-[15px] text-ink-900"
+            >
+              献立を提案できませんでした。少し時間をおいて、もう一度試してください。
             </p>
           )}
 
